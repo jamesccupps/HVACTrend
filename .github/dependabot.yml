@@ -11,3 +11,9 @@ updates:
       interval: "monthly"
     commit-message:
       prefix: "CI"
+    # init and analyze must run the same CodeQL version: one pull request for both, or
+    # each one fails on its own ("All steps ... must use the same version").
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
