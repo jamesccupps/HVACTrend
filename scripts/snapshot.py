@@ -170,6 +170,9 @@ def _list() -> None:
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(REPO / "src"))
+    from hvactrend.paths import run_from_root      # standard library only
+    run_from_root(REPO)
     if "--list" in sys.argv:
         _list()
     else:

@@ -2,6 +2,38 @@
 
 ## Unreleased — realtime trends, and fixes from an external review
 
+**Easier to run on Windows** (from a first-time user's report)
+- **Double-click launchers** next to `start.bat`:
+  - `discover.bat` finds your controllers. With nothing after it, it runs `--identify`.
+  - `commission.bat` groups their points into units.
+  - `configure.bat` asks the setup questions again.
+  - Each one uses HVACTrend's own Python and works whichever folder it is started from. It
+    says whether it finished, and keeps its window open so you can read the results.
+- **Every script works from any folder.** The default `config\config.yaml`, and every
+  relative path inside it (`storage.path`, the backup and log folders), mean the files in the
+  HVACTrend folder.
+  - Started from `scripts\`, `discover.py` used to miss the config.
+  - A config found by name alone would have made a second, empty database there.
+  - A `--config` you type still means a file relative to where you typed it.
+- **A double-clicked `discover.py`, `commission.py` or `configure.py`** used to run with
+  Windows' own Python and close before its error could be read. It now says what to run
+  instead, and waits for Enter.
+- **A folder moved after installing is noticed.** Its private environment still pointed at the
+  old place: `.venv\Scripts\pip.exe` broke, and Python warned about it on every start.
+  - `start.bat` and the launchers say so and stop.
+  - `install.bat` updates the install for the new place, and says what it did.
+  - The service script refuses until then. It also warns when its tasks were running a copy
+    in another folder.
+  - A `.venv` that doesn't start at all, copied from another computer say, is set aside and
+    made again.
+- **`install.bat` keeps an existing `config\config.yaml`** and skips the setup questions. So
+  running it again, to upgrade or after a move, is one double-click.
+- **The setup wizard, run again, asks first** whether to replace the config, not after every
+  question.
+- [docs/install.md](docs/install.md) covers upgrading from a download and moving within one
+  computer. It has two new troubleshooting entries: a window that flashes and closes, and a
+  moved folder.
+
 **Realtime trends** (a new Realtime page)
 - Pick points and read them every 5, 10, 15, 30 or 60 seconds for as long as you choose, up
   to a day. Give every point the same time and rate, or each its own: one for an hour,

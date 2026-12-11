@@ -107,16 +107,21 @@ found (a real system sends those to your phone). Nothing is sent anywhere.
 
 1. Double-click `install.bat`. It creates a private Python environment, installs HVACTrend
    and runs the setup wizard. The wizard asks for the building name, which network card is
-   on the BACnet network, and who may open the pages.
-2. Find your controllers: `.venv\Scripts\python scripts\discover.py --identify`.
+   on the BACnet network, and who may open the pages. `configure.bat` asks them again.
+2. Find your controllers: double-click `discover.bat`. (From a Command Prompt in the
+   HVACTrend folder: `.venv\Scripts\python scripts\discover.py --identify`.)
 3. Tell HVACTrend which controller runs which unit (the `equipment` section of
-   `config\config.yaml`), then run `.venv\Scripts\python scripts\commission.py`.
+   `config\config.yaml`), then double-click `commission.bat`
+   (or `.venv\Scripts\python scripts\commission.py`).
 4. Double-click `start.bat` and choose what to log on the **Point Selection** page.
 5. Run `scripts\windows\install-service.ps1` as administrator to keep it running from boot,
    watchdog included.
 
-**Linux / macOS**: `./install.sh`, then the same steps with `./start.sh`. systemd unit files
-are in [deploy/systemd](deploy/systemd).
+Each `.bat` file uses HVACTrend's own Python and keeps its window open, so you can read the
+results. Double-click those, not the `.py` files in `scripts\`.
+
+**Linux / macOS**: `./install.sh`, then the same steps with `.venv/bin/python` and
+`./start.sh`. systemd unit files are in [deploy/systemd](deploy/systemd).
 
 The full walkthrough is [docs/getting-started.md](docs/getting-started.md).
 

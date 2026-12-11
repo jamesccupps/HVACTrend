@@ -6,8 +6,9 @@
         --ip 192.168.1.50 --instance 3999001     # no questions (scripted installs)
 
 Everything it writes is plain YAML in config/config.yaml, with the template's comments kept:
-change anything there later. Run it again to start over; it asks before replacing an existing
-config and keeps the old one as config.yaml.bak.
+change anything there later. Run it again to start over (on Windows, double-click
+configure.bat): it asks first whether to replace an existing config, and keeps the old one as
+config.yaml.bak.
 """
 
 from __future__ import annotations
@@ -21,6 +22,14 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
+
+if __name__ == "__main__":
+    # Double-clicked, this runs with the Python Windows has for .py files, not HVACTrend's
+    # own: its imports fail and the window closes before anyone can read why (a user's first
+    # week, 2026-12). Say what to run instead, before importing anything that needs a package.
+    from hvactrend.paths import explain_wrong_python
+    explain_wrong_python(Path(__file__).resolve().parents[1],
+                         "configure.py", "configure.bat")
 
 TEMPLATE = REPO / "config" / "config.example.yaml"
 TARGET = REPO / "config" / "config.yaml"
@@ -159,15 +168,21 @@ def create_db() -> None:
 NEXT = """
 Next steps (docs/getting-started.md has the details):
   1. Find your controllers (the server must not be running):
-         {py} scripts/discover.py --identify
+         {discover}
   2. Tell HVACTrend which controller runs which unit: the `equipment` section of
      config/config.yaml (docs/commissioning.md), then
-         {py} scripts/commission.py
+         {commission}
   3. Start it:  {start}
      and open http://localhost:{port}  ->  Point Selection: tick what to log.
   4. Settings page: phone notifications (ntfy) and, if you want it, the AI summary.
   5. To keep it running after reboots, install it as a service (docs/install.md).
 """
+# On Windows, the launchers: no typing, the right Python, and the window stays open
+# (a user's first week, 2026-12: a double-clicked discover.py closed before it could be read).
+NEXT_WINDOWS = {"discover": "double-click discover.bat", "commission": "double-click commission.bat",
+                "start": "double-click start.bat"}
+NEXT_POSIX = {"discover": ".venv/bin/python scripts/discover.py --identify",
+              "commission": ".venv/bin/python scripts/commission.py", "start": "./start.sh"}
 
 
 def windows_paths(text: str) -> str:
@@ -191,6 +206,19 @@ def main() -> int:
     p.add_argument("--force", action="store_true", help="replace an existing config.yaml")
     args = p.parse_args()
 
+    if not args.defaults and not args.force and TARGET.exists():
+        # Asked before the questions, not after them: answering every one only to say No at
+        # the end was the old way.
+        try:
+            keep = input(f"{TARGET} already exists. Go through the questions again and replace "
+                         "it (the old one is kept as config.yaml.bak)? [y/N]: ").strip().lower() != "y"
+        except (KeyboardInterrupt, EOFError):
+            keep = True
+        if keep:
+            print("Left it as it is.")
+            return 1
+        args.force = True
+
     if args.defaults:
         ip = args.ip or (local_ipv4() or [None])[0]
         if not ip or not valid_ipv4(ip):
@@ -211,11 +239,12 @@ def main() -> int:
         return 1
     create_db()
     win = sys.platform.startswith("win")
-    text = NEXT.format(py=".venv/Scripts/python" if win else ".venv/bin/python",
-                       start="start.bat" if win else "./start.sh", port=a["port"])
+    text = NEXT.format(port=a["port"], **(NEXT_WINDOWS if win else NEXT_POSIX))
     print(windows_paths(text) if win else text)
     return 0
 
 
 if __name__ == "__main__":
+    from hvactrend.paths import run_from_root
+    run_from_root(Path(__file__).resolve().parents[1])
     raise SystemExit(main())

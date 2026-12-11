@@ -240,4 +240,6 @@ def main(argv: "list | None" = None) -> int:
 
 
 if __name__ == "__main__":
+    from hvactrend.paths import run_from_root
+    run_from_root(Path(__file__).resolve().parents[1])
     raise SystemExit(main())

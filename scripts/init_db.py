@@ -16,4 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from hvactrend.storage.sqlite_dal import _cli_init_db  # noqa: E402
 
 if __name__ == "__main__":
+    from hvactrend.paths import run_from_root
+    run_from_root(Path(__file__).resolve().parents[1], path_options=("--db", "--schema"))
     raise SystemExit(_cli_init_db())

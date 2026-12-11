@@ -4,7 +4,7 @@
 - [Linux and macOS](#linux-and-macos)
 - [Run as a service](#run-as-a-service)
 - [Upgrading](#upgrading)
-- [Moving to another computer](#moving-to-another-computer)
+- [Moving HVACTrend](#moving-hvactrend)
 - [Uninstalling](#uninstalling)
 - [Troubleshooting](#troubleshooting)
 
@@ -26,6 +26,8 @@ Windows 10 and 11 are the tested platforms.
 3. **Double-click `install.bat`.**
    - It creates `.venv` (a private Python environment) and installs into it.
    - It then runs the setup wizard ([getting-started.md](getting-started.md#1-install-and-configure)).
+   - Run it again to upgrade, or after moving the folder. With a `config\config.yaml` already
+     there it keeps it and skips the wizard; `configure.bat` asks the questions again.
    - Add the AI summary's client at the same time with
      `powershell -ExecutionPolicy Bypass -File install.ps1 -WithAI`.
 4. **Allow the network.**
@@ -35,6 +37,10 @@ Windows 10 and 11 are the tested platforms.
      TCP 8000 (or your `api.port`).
 
 To run it by hand: double-click `start.bat`. It stops when you close the window.
+
+The other steps have their own `.bat` files: `discover.bat`, `commission.bat` and
+`configure.bat`. Each one uses HVACTrend's own Python whichever folder it is started from, and
+keeps its window open so you can read the result.
 
 ## Linux and macOS
 
@@ -89,14 +95,17 @@ journalctl -u hvactrend -f
 
 ## Upgrading
 
-```
-git pull                                            # or unzip the new version over the old
-.venv\Scripts\python -m pip install -e .            # picks up new dependencies
-```
+1. Stop HVACTrend: close `start.bat`'s window, or stop the **HVACTrend Server** task.
+2. Get the new version:
+   - **From a download:** unzip it, then copy everything inside its folder over your HVACTrend
+     folder, replacing what is there. Your `config\config.yaml`, `config\secrets.env` and
+     `data\` are not in the download, so they stay as they are.
+   - **From git:** `git pull`.
+3. Double-click `install.bat` (Linux/macOS: `./install.sh`). It picks up new dependencies and
+   keeps your settings.
+4. Start it again: `start.bat`, or start the **HVACTrend Server** task.
 
-Then restart: close and reopen `start.bat`, or restart the **HVACTrend Server** task
-(`Stop-ScheduledTask` / `Start-ScheduledTask`). Your configuration and database are not
-touched. The database upgrades itself on start; new settings take their defaults, and
+The database upgrades itself on start. New settings take their defaults;
 `config/config.example.yaml` shows them.
 
 ## From your phone, anywhere (Tailscale)
@@ -123,9 +132,18 @@ can reach HVACTrend from anywhere without opening anything to the internet.
 
 Never use **Tailscale Funnel** for this: it puts the pages on the public internet.
 
-## Moving to another computer
+## Moving HVACTrend
 
-Stop the server, then copy these to the new installation:
+**To another folder on the same computer:**
+1. Stop HVACTrend, then move the folder.
+2. Double-click `install.bat` in the new place, once. It updates the install for the new
+   folder and keeps your settings and data. It needs the internet.
+3. If HVACTrend runs as a service, run `scripts\windows\install-service.ps1` again, as
+   administrator. Its tasks still start the copy in the old folder until you do.
+
+Until step 2, `start.bat` and the other launchers say the folder was moved, and stop.
+
+**To another computer:** stop the server, then copy these to the new installation:
 - `config/config.yaml`;
 - `config/secrets.env`;
 - `data/hvactrend.db`.
@@ -153,7 +171,21 @@ nothing outside it, except the off-site backup folder if you set one.
   Broadcasts do not cross routers unless a BBMD forwards them.
 
 **"bacnet.local_address is still a placeholder".** `config.yaml` still has `<COLLECTOR_IP>` or
-`<LOGGER_DEVICE_INSTANCE>`. Run the wizard: `.venv\Scripts\python scripts\configure.py`.
+`<LOGGER_DEVICE_INSTANCE>`. Run the wizard: double-click `configure.bat`.
+
+**A window flashes and closes.** A `.py` file in `scripts\` was double-clicked. Windows runs it
+with its own Python, which doesn't have HVACTrend's packages, and the window closes before you
+can read the error.
+- Double-click the `.bat` file in the HVACTrend folder instead: `discover.bat`,
+  `commission.bat`, `configure.bat` or `start.bat`.
+- Or open a Command Prompt in the HVACTrend folder and type the command with HVACTrend's own
+  Python: `.venv\Scripts\python scripts\discover.py --identify`.
+
+**"This HVACTrend folder was moved after it was installed", or Python warns that a folder
+"does not exist; skipping sys.path append".** The folder was moved after `install.bat` ran,
+and its private environment still points at the old place. Double-click `install.bat` once in
+the new place, then rerun the service script if you use it
+([Moving HVACTrend](#moving-hvactrend)).
 
 **The pages open but nothing is logged.**
 - Point Selection: are any points ticked?

@@ -30,8 +30,12 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $Py = Join-Path $Root ".venv\Scripts\python.exe"
 if (-not (Test-Path $Py)) { throw "No .venv in $Root - run install.ps1 first." }
 if (-not (Test-Path (Join-Path $Root "config\config.yaml"))) {
-    throw "No config\config.yaml - run the setup wizard (scripts\configure.py) first."
+    throw "No config\config.yaml - double-click configure.bat first."
 }
+# Moved after install.bat ran, the .venv still points at the old folder: the tasks would start
+# with a warning on every run, and nothing that imports HVACTrend through the .venv works.
+& $Py -S (Join-Path $Root "scripts\check_install.py")
+if ($LASTEXITCODE -ne 0) { throw "Update the install first (above), then run this again." }
 
 # Who else can change this folder (2026-11-15 review, finding 1). Both tasks run as SYSTEM
 # from it, so anyone who can replace python.exe, a script or a package here can run code as
@@ -77,6 +81,16 @@ $readers = @(Get-BroadAccess $Root)
 if ($readers.Count) {
     Write-Warning ("Every signed-in user can read $Root, config\secrets.env included " +
                    "($($readers -join ', ')). Run this again with -LockDown to stop that.")
+}
+
+# Tasks left by an install in another folder (the folder was moved, or this is a second
+# copy) are replaced below: say so, since until now they were starting that other copy.
+foreach ($task in "$Name Server", "$Name Watchdog") {
+    $existing = Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue
+    $was = if ($existing) { $existing.Actions[0].WorkingDirectory } else { $null }
+    if ($was -and $was.TrimEnd("\") -ne $Root.TrimEnd("\")) {
+        Write-Warning "'$task' was running HVACTrend from $was. From now on it runs it from $Root."
+    }
 }
 
 $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest

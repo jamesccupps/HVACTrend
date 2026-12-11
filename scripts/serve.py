@@ -20,10 +20,12 @@ import sys
 from pathlib import Path
 
 # Anchor to the repo root so relative config/db/schema paths resolve no matter where
-# this is launched from (Task Scheduler defaults the working dir to System32).
+# this is launched from (Task Scheduler defaults the working dir to System32). A relative
+# HVACTREND_CONFIG keeps meaning the folder it was set in (hvactrend.paths).
 _REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO / "src"))
-os.chdir(_REPO)
+from hvactrend.paths import run_from_root  # noqa: E402  (standard library only)
+run_from_root(_REPO)
 
 
 def _api_config() -> dict:

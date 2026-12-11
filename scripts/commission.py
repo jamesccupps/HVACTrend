@@ -28,6 +28,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+if __name__ == "__main__":
+    # Double-clicked, this runs with the Python Windows has for .py files, not HVACTrend's
+    # own: its imports fail and the window closes before anyone can read why (a user's first
+    # week, 2026-12). Say what to run instead, before importing anything that needs a package.
+    from hvactrend.paths import explain_wrong_python
+    explain_wrong_python(Path(__file__).resolve().parents[1],
+                         "commission.py", "commission.bat")
+
 from hvactrend import commissioning  # noqa: E402
 from hvactrend.bacnet.application import (  # noqa: E402
     BACnetConfigError,
@@ -137,4 +145,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from hvactrend.paths import run_from_root
+    run_from_root(Path(__file__).resolve().parents[1])
     raise SystemExit(main())

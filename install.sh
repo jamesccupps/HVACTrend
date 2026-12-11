@@ -8,6 +8,9 @@
 #
 # Nothing is installed system-wide and no root is needed. To keep it running after reboots,
 # see docs/install.md ("Run as a service": systemd unit files are in deploy/systemd/).
+#
+# Run it again in place to upgrade, or after moving the folder: it updates the install for
+# where the folder is now. An existing config/config.yaml is kept and the wizard skipped.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -35,6 +38,21 @@ if [ -z "$PY" ]; then
 fi
 echo "HVACTrend installer - using $("$PY" -c 'import sys; print(sys.executable)')"
 
+if [ -x .venv/bin/python ]; then
+  if ! .venv/bin/python -S -c pass 2>/dev/null; then
+    # copied from another computer, or made by a Python since removed: make a new one
+    aside=".venv.old-$(date +%Y%m%d-%H%M%S)"
+    mv .venv "$aside"
+    echo "The private environment (.venv) does not start here; making a new one."
+    echo "The old one is kept as $aside. Delete it once HVACTrend runs."
+  else
+    was=$(.venv/bin/python -S scripts/check_install.py --quiet) || true
+    if [ -n "$was" ]; then
+      echo "This folder was moved after HVACTrend was installed (it was installed in $was)."
+      echo "Updating the install for this folder. Your settings and data stay as they are."
+    fi
+  fi
+fi
 if [ ! -x .venv/bin/python ]; then
   echo "Creating the private environment (.venv)..."
   "$PY" -m venv .venv
@@ -43,8 +61,15 @@ echo "Installing HVACTrend and its dependencies (a minute or two)..."
 .venv/bin/python -m pip install --quiet --upgrade pip
 if [ "$AI" = 1 ]; then .venv/bin/python -m pip install --quiet -e ".[ai]"
 else .venv/bin/python -m pip install --quiet -e .; fi
+.venv/bin/python -S scripts/check_install.py
 echo "Installed."
 
+if [ -f config/config.yaml ]; then
+  echo
+  echo "Your settings are kept (config/config.yaml). To go through the setup questions again:"
+  echo "  .venv/bin/python scripts/configure.py"
+  exit 0
+fi
 if [ "$WIZARD" = 1 ]; then
   echo
   exec .venv/bin/python scripts/configure.py

@@ -17,7 +17,10 @@ the Point Selection page.
 
 ## 1. Discover the controllers
 
-With the server stopped, since only one program can use the BACnet port:
+With the server stopped, since only one program can use the BACnet port, double-click
+`discover.bat` in the HVACTrend folder. It runs `--identify` and keeps its window open. From a
+Command Prompt there, `discover.bat` takes the same options as the script
+(`discover.bat --directed 192.0.2.10`), or run the script itself:
 
 ```
 .venv\Scripts\python scripts\discover.py --identify     # who is there: name, vendor, model
@@ -86,6 +89,9 @@ Also: `equipment.building` names the building, and `equipment.targets` limits wh
 controllers are enumerated (default: every one the map names).
 
 ## 3. Enumerate and group
+
+Double-click `commission.bat`, or from a Command Prompt (`commission.bat --only 2001` works
+too):
 
 ```
 .venv\Scripts\python scripts\commission.py              # every controller in the map

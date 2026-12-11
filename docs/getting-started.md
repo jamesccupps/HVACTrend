@@ -3,8 +3,14 @@
 This takes you from a download to a building that is being logged, with alarms on your phone.
 Allow an hour for a first building; most of it is deciding what to log.
 
-Commands are shown for Windows. On Linux or macOS use `.venv/bin/python` instead of
-`.venv\Scripts\python`, forward slashes, and `./start.sh` instead of `start.bat`.
+On Windows, each step has a `.bat` file to double-click in the HVACTrend folder. It uses
+HVACTrend's own Python and keeps its window open until you press a key. Don't double-click
+the `.py` files in `scripts\`: Windows would run them with its own Python, which doesn't have
+HVACTrend's packages, and the window would close before you could read why.
+
+The typed commands are shown too, for a Command Prompt opened in the HVACTrend folder. On
+Linux or macOS use `.venv/bin/python` instead of `.venv\Scripts\python`, forward slashes, and
+`./start.sh` instead of `start.bat`.
 
 ## 0. Before you start
 
@@ -40,19 +46,21 @@ The wizard asks:
 | Latitude / longitude | Optional: free outdoor weather from Open-Meteo |
 
 It writes `config\config.yaml` and creates the database in `data\`. You can change anything
-in `config.yaml` later; [configuration.md](configuration.md) explains every setting.
+in `config.yaml` later; [configuration.md](configuration.md) explains every setting. To go
+through the questions again, double-click **`configure.bat`**.
 
 ## 2. Find your controllers
 
-The server must not be running for this (only one program can use the BACnet port):
+The server must not be running for this (only one program can use the BACnet port). Then
+double-click **`discover.bat`**. Or type:
 
 ```
 .venv\Scripts\python scripts\discover.py --identify
 ```
 
-It sends a Who-Is and lists every device that answers: instance, address, name, vendor and
-model. Note the instances of the controllers that run your equipment. If nothing answers, see
-[install.md](install.md#troubleshooting).
+(with a space before `--identify`). It sends a Who-Is and lists every device that answers:
+instance, address, name, vendor and model. Note the instances of the controllers that run
+your equipment. If nothing answers, see [install.md](install.md#troubleshooting).
 
 ## 3. Tell HVACTrend which controller runs which unit
 
@@ -70,7 +78,8 @@ equipment:
 ```
 
 [commissioning.md](commissioning.md) covers every form, including Trane Tracer SC
-supervisory controllers. Then enumerate the controllers and group their points:
+supervisory controllers. Then enumerate the controllers and group their points: double-click
+**`commission.bat`**, or type:
 
 ```
 .venv\Scripts\python scripts\commission.py

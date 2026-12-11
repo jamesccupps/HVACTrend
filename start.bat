@@ -7,8 +7,17 @@ if not exist ".venv\Scripts\python.exe" (
   pause
   exit /b 1
 )
+".venv\Scripts\python.exe" -S scripts\check_install.py
+if errorlevel 4 (
+  echo.
+  echo HVACTrend's own Python did not start. Double-click install.bat to set it up again.
+)
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
 if not exist "config\config.yaml" (
-  echo There is no config\config.yaml yet: run  .venv\Scripts\python scripts\configure.py
+  echo There is no config\config.yaml yet: double-click configure.bat first.
   pause
   exit /b 1
 )
