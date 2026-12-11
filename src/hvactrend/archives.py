@@ -68,7 +68,7 @@ def snapshot_dests(script: Path = SNAPSHOT_SCRIPT) -> "list[Path]":
     syncs. snapshot.py resolves the operator's real profile; a second copy of that logic is
     a second chance to get it wrong. [] if the script is missing or will not load."""
     try:
-        spec = importlib.util.spec_from_file_location("occ_snapshot_dests", script)
+        spec = importlib.util.spec_from_file_location("hvactrend_snapshot_dests", script)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return [Path(d) for d in getattr(mod, "DESTS", [])]
