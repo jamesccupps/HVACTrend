@@ -32,7 +32,7 @@ body:
     attributes:
       label: Version
       description: The release, or the commit (`git log -1 --oneline`)
-      placeholder: "0.1.0"
+      placeholder: "0.3.0"
     validations:
       required: true
   - type: dropdown

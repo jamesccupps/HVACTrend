@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — realtime trends, and fixes from an external review
+## 0.3.0 — realtime trends, double-click launchers, and fixes from an external review
 
 **Easier to run on Windows** (from a first-time user's report)
 - **Double-click launchers** next to `start.bat`:
